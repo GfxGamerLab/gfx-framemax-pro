@@ -64,7 +64,7 @@
 - [❓ FAQ](#-faq)
 - [🛠 Build From Source](#-build-from-source)
 - [🌐 Join the Community](#-join-the-community)
-- [🙏 Credits & License](#-credits--license)
+- [📜 License](#-license)
 
 ---
 
@@ -302,9 +302,9 @@ Requirements: Android Studio (latest stable), JDK 17+, Android SDK 34.
 
 ---
 
-## 🙏 Credits & License
+## 📜 License
 
-GFX FrameMax Pro is a customised edition built on top of the open-source **[FrameX](https://github.com/MaheshSharan/FrameX-Android)** project by **MaheshSharan** (MIT License), with new branding, UI and features by **GfxGamerLab**. Huge thanks to the original author and to the **[Shizuku](https://github.com/RikkaApps/Shizuku)** team by RikkaApps.
+Thanks to the **[Shizuku](https://github.com/RikkaApps/Shizuku)** team by RikkaApps.
 
 Licensed under the **MIT License** — see the [LICENSE](LICENSE) file. The original copyright notice must stay with this code.
 
