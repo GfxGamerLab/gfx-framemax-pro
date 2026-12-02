@@ -14,6 +14,7 @@
 
 <p>
   <a href="https://github.com/GfxGamerLab/gfx-framemax-pro/releases/latest"><img src="https://img.shields.io/badge/⬇️%20DOWNLOAD%20APK-v3.0-ff0033?style=for-the-badge&labelColor=0b0b0f" alt="Download"/></a>
+  <a href="https://youtu.be/D1nwolVuT40"><img src="https://img.shields.io/badge/▶️%20VIDEO%20TUTORIAL-YouTube-FF0000?style=for-the-badge&labelColor=0b0b0f" alt="Tutorial"/></a>
   <a href="#-install-guide-play-protect"><img src="https://img.shields.io/badge/📲%20INSTALL%20GUIDE-Play%20Protect-0b0b0f?style=for-the-badge&labelColor=ff0033" alt="Install guide"/></a>
 </p>
 
@@ -37,8 +38,21 @@
 
 ---
 
+## 🎬 Watch the Full Tutorial
+
+<div align="center">
+
+[![Watch the GFX FrameMax Pro tutorial on YouTube](https://img.youtube.com/vi/D1nwolVuT40/maxresdefault.jpg)](https://youtu.be/D1nwolVuT40)
+
+### ▶️ [**Click to watch on YouTube**](https://youtu.be/D1nwolVuT40) — install, Play Protect fix, Shizuku setup and Gaming Mode, step by step.
+
+</div>
+
+---
+
 ## 📑 Table of Contents
 
+- [🎬 Watch the Full Tutorial](#-watch-the-full-tutorial)
 - [🔥 What is GFX FrameMax Pro?](#-what-is-gfx-framemax-pro)
 - [✨ Features](#-features)
 - [📸 Screenshots](#-screenshots)
