@@ -22,6 +22,7 @@
   <img src="https://img.shields.io/github/stars/GfxGamerLab/gfx-framemax-pro?style=social" alt="Stars"/>
   <img src="https://img.shields.io/github/forks/GfxGamerLab/gfx-framemax-pro?style=social" alt="Forks"/>
   <img src="https://img.shields.io/github/downloads/GfxGamerLab/gfx-framemax-pro/total?style=flat-square&color=ff0033&label=downloads" alt="Downloads"/>
+  <img src="https://img.shields.io/github/license/GfxGamerLab/gfx-framemax-pro?style=flat-square&color=ff0033" alt="License"/>
   <img src="https://img.shields.io/github/last-commit/GfxGamerLab/gfx-framemax-pro?style=flat-square&color=ff0033" alt="Last commit"/>
 </p>
 
@@ -305,7 +306,7 @@ Requirements: Android Studio (latest stable), JDK 17+, Android SDK 34.
 
 GFX FrameMax Pro is a customised edition built on top of the open-source **[FrameX](https://github.com/MaheshSharan/FrameX-Android)** project by **MaheshSharan** (MIT License), with new branding, UI and features by **GfxGamerLab**. Huge thanks to the original author and to the **[Shizuku](https://github.com/RikkaApps/Shizuku)** team by RikkaApps.
 
-The original MIT copyright notice must stay with this code; see the [LICENSE](LICENSE) file.
+Licensed under the **MIT License** — see the [LICENSE](LICENSE) file. The original copyright notice must stay with this code.
 
 > ⚠️ **Disclaimer:** Use at your own risk. Optimisations change system settings on your device (they are restored when Gaming Mode is deactivated). GFX FrameMax Pro is not affiliated with Google, Tencent, Krafton, Garena or any game publisher; all game names and logos belong to their owners.
 

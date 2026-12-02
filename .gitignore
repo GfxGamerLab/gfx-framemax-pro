@@ -1,5 +1,5 @@
 # ──────────────────────────────────────────────
-#  FrameX Android — .gitignore
+#  GFX FrameMax Pro — .gitignore
 # ──────────────────────────────────────────────
 
 # Gradle caches and build output
@@ -65,3 +65,21 @@ vivo_final.md
 .claude/*
 downloads/
 VivoIQOO144FPSUnlocker/
+
+# Android Studio local state / AI artifacts / machine-specific caches
+.artifacts/
+app/src/main/local/
+**/AndroidStudio*/
+.cxx/
+.externalNativeBuild/
+captures/
+.kotlin/
+
+# Local build outputs (publish APKs via GitHub Releases instead)
+app/release/
+release/
+
+# Extra secrets safety
+*.p12
+*.pepk
+.env
