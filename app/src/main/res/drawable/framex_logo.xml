@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Outer Octagonal Gaming Shield Frame for GFX FrameMax Pro -->
+    <path
+        android:fillColor="#101828"
+        android:strokeColor="#00E5FF"
+        android:strokeWidth="3.5"
+        android:strokeLineJoin="round"
+        android:pathData="M 28,12 L 80,12 L 96,28 L 96,80 L 80,96 L 28,96 L 12,80 L 12,28 Z" />
+
+    <!-- Inner Neon Accent Lines -->
+    <path
+        android:strokeColor="#3B82F6"
+        android:strokeWidth="1.8"
+        android:strokeLineCap="round"
+        android:pathData="M 32,18 L 76,18 M 90,32 L 90,76 M 76,90 L 32,90 M 18,76 L 18,32" />
+
+    <!-- Stylized 'G' Lettermark -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M 24,38 H 40 V 44 H 31 V 64 H 40 V 52 H 34 V 46 H 46 V 70 H 24 Z" />
+
+    <!-- Stylized 'F' Lettermark -->
+    <path
+        android:fillColor="#00E5FF"
+        android:pathData="M 49,38 H 65 V 44 H 56 V 51 H 63 V 57 H 56 V 70 H 49 Z" />
+
+    <!-- Stylized 'X' Lettermark -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M 68,38 H 75 L 81,49 L 87,38 H 94 L 85,54 L 94,70 H 87 L 81,59 L 75,70 H 68 L 77,54 Z" />
+</vector>

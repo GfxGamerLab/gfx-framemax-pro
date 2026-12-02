@@ -1,0 +1,244 @@
+<resources>
+    <string name="app_name">GFX FrameMax Pro</string>
+    <string name="overlay_notif_title_active">GFX FrameMax Active</string>
+    <string name="overlay_notif_title_stopped">GFX FrameMax Stopped</string>
+    <string name="overlay_notif_content_text">Tap to open App</string>
+    <string name="overlay_notif_action_start">Start Overlay</string>
+    <string name="overlay_notif_action_stop">Stop Overlay</string>
+    <string name="overlay_notif_action_open">Open App</string>
+    <string name="overlay_notif_action_exit">Exit App</string>
+    <string name="quick_tile_overlay">GFX FrameMax Overlay</string>
+    <string name="quick_tile_overlay_active">Active</string>
+    <string name="quick_tile_overlay_inactive">Inactive</string>
+    <string name="quick_tile_add_prompt">Add GFX FrameMax Tile</string>
+
+    <!-- Common UI Labels & Actions -->
+    <string name="action_start">Start</string>
+    <string name="action_stop">Stop</string>
+    <string name="action_apply">Apply</string>
+    <string name="action_applied">Applied</string>
+    <string name="action_apply_changes">Apply Changes</string>
+    <string name="action_save">Save</string>
+    <string name="action_reset">Reset</string>
+    <string name="action_close">Close</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_done">Done</string>
+    <string name="action_next">Next</string>
+    <string name="action_skip">Skip</string>
+    <string name="action_back">Back</string>
+    <string name="action_settings">Settings</string>
+    <string name="action_grant">Grant</string>
+    <string name="action_granted">Granted</string>
+    <string name="action_move_up">Move item up</string>
+    <string name="action_move_down">Move item down</string>
+
+    <!-- Accessibility -->
+    <string name="cd_app_logo">GFX FrameMax Pro Logo</string>
+    <string name="cd_settings_button">Settings Button</string>
+    <string name="cd_drag_handle">Drag to reorder</string>
+    <string name="cd_status_dot">Status Indicator</string>
+    <string name="cd_sparkline_chart">Live Frame Rate History Graph</string>
+
+    <!-- Dashboard -->
+    <string name="dashboard_title">GFX FrameMax Pro</string>
+    <string name="dashboard_subtitle">Real-time performance overlay</string>
+    <string name="dashboard_overlay_status">OVERLAY STATUS</string>
+    <string name="dashboard_status_active">Monitoring Active</string>
+    <string name="dashboard_status_ready">Ready to Monitor</string>
+    <string name="dashboard_badge_active">ACTIVE</string>
+    <string name="dashboard_badge_inactive">INACTIVE</string>
+    <string name="dashboard_frame_rate">FRAME RATE</string>
+    <string name="dashboard_fps_unit">FPS</string>
+    <string name="dashboard_avg_fps">AVG</string>
+    <string name="dashboard_one_percent_low">1% LOW</string>
+    <string name="dashboard_frametime">FRAMETIME</string>
+    <string name="dashboard_start_overlay">Start Overlay</string>
+    <string name="dashboard_stop_overlay">Stop Overlay</string>
+    <string name="dashboard_complete_setup">Complete Setup First</string>
+    <string name="dashboard_missing_prefix">Missing: </string>
+    <string name="dashboard_quick_access">QUICK ACCESS</string>
+    <string name="dashboard_metrics_title">Metrics</string>
+    <string name="dashboard_metrics_desc">Telemetry</string>
+    <string name="dashboard_theme_title">Theme</string>
+    <string name="dashboard_theme_desc">Appearance</string>
+    <string name="dashboard_performance_title">Performance</string>
+    <string name="dashboard_performance_desc">Game mode</string>
+    <string name="dashboard_shizuku_title">Shizuku</string>
+    <string name="dashboard_adb">ADB</string>
+    <string name="dashboard_connected">Connected</string>
+    <string name="dashboard_disconnected">Disconnected</string>
+    <string name="dashboard_thermal_title">Thermal diagnostics</string>
+    <string name="dashboard_thermal_desc">Track throttling</string>
+    <string name="dashboard_hero_desc_ready">Start the overlay to see real-time FPS, CPU, GPU, RAM and more in your games.</string>
+    <string name="dashboard_hero_desc_active">Overlay is currently active and gathering telemetry metrics.</string>
+    <string name="dashboard_live_metrics">LIVE METRICS</string>
+    <string name="dashboard_realtime">Real-time</string>
+    <string name="dashboard_customize">Customize</string>
+    <string name="dashboard_tools">TOOLS</string>
+    <string name="dashboard_session_logs_title">Session logs</string>
+    <string name="dashboard_session_logs_desc">View and export gameplay logs</string>
+    <string name="dashboard_recent_sessions">RECENT SESSIONS</string>
+    <string name="dashboard_view_all">View all</string>
+    <string name="dashboard_no_recent_sessions">No Recent Sessions</string>
+    <string name="dashboard_no_recent_sessions_desc">Recorded gameplay sessions and performance metrics will appear here</string>
+    <string name="coming_soon">Coming soon</string>
+
+    <!-- Session Logs Screen -->
+    <string name="session_logs_title">Session Logs</string>
+    <string name="session_logs_recording_active">RECORDING ACTIVE</string>
+    <string name="session_logs_recording_paused">RECORDING PAUSED</string>
+    <string name="session_logs_toggle_desc">Capture system state transitions, Shizuku shell operations, and hardware optimization events in real time.</string>
+    <string name="session_logs_stat_total">Total Events</string>
+    <string name="session_logs_stat_success">Success Rate</string>
+    <string name="session_logs_stat_errors">Errors</string>
+    <string name="session_logs_clear_logs">Clear</string>
+    <string name="session_logs_clear_confirm_title">Clear Session Logs</string>
+    <string name="session_logs_clear_confirm_desc">Clear all recorded system audit events for this session?</string>
+    <string name="session_logs_clear_action">Clear All</string>
+    <string name="session_logs_cancel_action">Cancel</string>
+    <string name="session_logs_copy_all">Export</string>
+    <string name="session_logs_copied_toast">Session audit logs copied to clipboard</string>
+    <string name="dashboard_advanced_tweaks_title">Advanced Tweaks</string>
+    <string name="dashboard_advanced_tweaks_desc">vmtouch, touch &amp; network</string>
+
+    <!-- Advanced Tweaks Screen -->
+    <string name="advanced_tweaks_title">Advanced Tweaks</string>
+    <string name="advanced_tweaks_subtitle">vmtouch, touch polling &amp; network acceleration</string>
+    <string name="advanced_tweaks_vmtouch_title">vmtouch RAM Asset Pinning</string>
+    <string name="advanced_tweaks_vmtouch_desc">Lock game textures &amp; APK assets into RAM cache</string>
+    <string name="advanced_tweaks_touch_title">Touch Polling Rate Boost</string>
+    <string name="advanced_tweaks_touch_desc">Maximize touch sampling rate for ultra-low latency</string>
+    <string name="advanced_tweaks_network_title">Network Packet Prioritization</string>
+    <string name="advanced_tweaks_network_desc">QoS / iptables DSCP prioritization &amp; DNS acceleration</string>
+    <string name="advanced_tweaks_system_status">SYSTEM REQUIREMENTS &amp; STATUS</string>
+    <string name="advanced_tweaks_arch">Architecture: </string>
+    <string name="advanced_tweaks_api">Android API Level: </string>
+    <string name="advanced_tweaks_privilege">Privilege Status: </string>
+    <string name="advanced_tweaks_supported">Supported (arm64 / arm32)</string>
+    <string name="advanced_tweaks_unsupported">Unsupported Architecture</string>
+    <string name="advanced_tweaks_active_mode">Game Mode Integration</string>
+    <string name="advanced_tweaks_active_mode_desc">Automatically apply these tweaks when Game Mode activates</string>
+    <string name="session_logs_entry_copied_toast">Log entry copied to clipboard</string>
+    <string name="session_logs_filter_all">All</string>
+    <string name="session_logs_filter_success">Succeeded</string>
+    <string name="session_logs_filter_failed">Failed</string>
+    <string name="session_logs_filter_info">Info</string>
+    <string name="session_logs_empty_title">No Logs Recorded</string>
+    <string name="session_logs_empty_desc">System optimization actions, monster mode assertions, memory boosts, and hardware commands will appear here once triggered.</string>
+    <string name="session_logs_disabled_empty_desc">Session audit recording is paused. Turn on the switch above to start capturing privileged execution logs.</string>
+
+    <!-- Splash Screen -->
+    <string name="splash_performance_suite">PERFORMANCE SUITE</string>
+    <string name="splash_checking_updates">Checking for updates…</string>
+    <string name="splash_no_updates_found">No updates found</string>
+    <string name="splash_launching_framex">Launching GFX FrameMax Pro…</string>
+    <string name="splash_powered_by_shizuku">Powered by Shizuku</string>
+
+    <!-- Overlay Preview -->
+    <string name="overlay_no_modules">No modules</string>
+
+    <!-- Onboarding -->
+    <string name="onboarding_page1_title">FPS-First Philosophy</string>
+    <string name="onboarding_page1_desc">GFX FrameMax Pro prioritizes frame rates above all else. Experience a modular system designed to keep your workflow at maximum refresh rates.</string>
+    <string name="onboarding_page2_title">Real-time Metrics</string>
+    <string name="onboarding_page2_desc">Monitor your device\'s core vitals including CPU, RAM, and GPU workloads in a single glance without leaving your game.</string>
+    <string name="onboarding_page3_title">Powered by Shizuku</string>
+    <string name="onboarding_page3_desc">Advanced system-level privileges allow GFX FrameMax Pro to gather deeper Android telemetry without touching root or voiding your warranty.</string>
+    <string name="onboarding_page_n_of_m">Page %1$d of %2$d</string>
+
+    <!-- Permissions Screen -->
+    <string name="perm_screen_title">System Status</string>
+    <string name="perm_setup_title">Setup GFX FrameMax Pro</string>
+    <string name="perm_setup_desc">GFX FrameMax Pro needs specific permissions to monitor performance metrics like FPS, thermal stats, and power usage without root access.</string>
+    <string name="perm_shizuku_title">Shizuku Service</string>
+    <string name="perm_shizuku_desc">The core bridge for non-root access. Please ensure Shizuku is running via ADB or Wireless Debugging.</string>
+    <string name="perm_shizuku_running_granted">RUNNING &amp; GRANTED</string>
+    <string name="perm_shizuku_perm_required">PERMISSION REQUIRED</string>
+    <string name="perm_shizuku_not_running">NOT RUNNING</string>
+    <string name="perm_launch_app">Launch App</string>
+    <string name="perm_grant_access">Grant Access</string>
+    <string name="perm_authorized">Authorized</string>
+    <string name="perm_required_section">REQUIRED PERMISSIONS</string>
+    <string name="perm_overlay_title">Overlay Permission</string>
+    <string name="perm_overlay_desc">Required for the FPS counter overlay</string>
+    <string name="perm_usage_title">Usage Access</string>
+    <string name="perm_usage_desc">Read app-specific performance data</string>
+    <string name="perm_battery_title">Battery Optimization</string>
+    <string name="perm_battery_desc">Prevents OS from killing overlay</string>
+    <string name="perm_battery_disable">Disable</string>
+    <string name="perm_notifications_title">Notifications</string>
+    <string name="perm_notifications_desc">Shows overlay status and Gaming Mode recovery alerts</string>
+    <string name="perm_write_settings_title">Write System Settings</string>
+    <string name="perm_write_settings_desc">Required to toggle auto-brightness &amp; rotation</string>
+    <string name="perm_why_title">Why are these needed?</string>
+    <string name="perm_why_desc">GFX FrameMax Pro operates as a high-privilege tool. Without overlay access, we cannot draw the HUD. Without usage stats, we cannot identify which game is running. Shizuku allows us to bypass Android 14+ restrictions securely.</string>
+    <string name="perm_return_dashboard">Return to Dashboard</string>
+    <string name="perm_shizuku_not_found">Shizuku app not found</string>
+    <string name="perm_start_shizuku_first">Start Shizuku service first</string>
+    <string name="perm_status_format">%1$s: %2$s</string>
+
+    <!-- Overlay Customization -->
+    <string name="overlay_config_title">Overlay Config</string>
+    <string name="overlay_layout_title">OVERLAY LAYOUT</string>
+    <string name="overlay_active_modules">ACTIVE MODULES</string>
+    <string name="overlay_reorder_hint">Drag to reorder. Tap icon to toggle icon. Switch to show in overlay.</string>
+    <string name="overlay_reset_order_cd">Reset to default order</string>
+    <string name="overlay_reset_btn">Reset</string>
+    <string name="overlay_order_reset_toast">Order reset to default</string>
+    <string name="overlay_saved_toast">Overlay configuration saved!</string>
+    <string name="overlay_preview_label">PREVIEW</string>
+    <string name="overlay_mode_minimal">Minimal</string>
+    <string name="overlay_mode_compact">Compact</string>
+    <string name="overlay_mode_expanded">Expanded</string>
+    <string name="overlay_mode_minimal_desc">Values only in a slim inline bar</string>
+    <string name="overlay_mode_compact_desc">Balanced labels and metrics</string>
+    <string name="overlay_mode_expanded_desc">Full vertical telemetry list</string>
+    <string name="overlay_icon_enabled_cd">Icon enabled (tap to disable)</string>
+    <string name="overlay_icon_disabled_cd">Icon disabled (tap to enable)</string>
+
+    <!-- Appearance Screen -->
+    <string name="appearance_title">Appearance</string>
+    <string name="appearance_preview_header">PREVIEW</string>
+    <string name="appearance_preview_subtitle">Respects selected Metrics config</string>
+    <string name="appearance_visibility_header">VISIBILITY</string>
+    <string name="appearance_opacity_title">Overlay Opacity</string>
+    <string name="appearance_container_header">CONTAINER</string>
+    <string name="appearance_background_title">Background</string>
+    <string name="appearance_border_title">Border</string>
+    <string name="appearance_typography_header">TYPOGRAPHY</string>
+    <string name="appearance_text_size_scale_title">Text Size &amp; Scale</string>
+    <string name="appearance_monospace_title">Monospace Metrics</string>
+    <string name="appearance_monospace_desc">Use JetBrains Mono font</string>
+    <string name="appearance_theme_header">THEME</string>
+    <string name="appearance_accent_color_title">Accent Color</string>
+    <string name="appearance_custom_label">Custom</string>
+    <string name="appearance_value_color_title">Value Color</string>
+    <string name="appearance_cpu_hot_title">CPU Hot Warning</string>
+    <string name="appearance_cpu_hot_desc">Show HOT / CRIT alerts on thermal overlay when CPU temperature rises</string>
+    <string name="appearance_apply_changes">Apply Changes</string>
+    <string name="appearance_applied">Applied</string>
+    <string name="appearance_saved_toast">Appearance configuration saved!</string>
+    <string name="appearance_bg_black">Black</string>
+    <string name="appearance_bg_navy">Navy</string>
+    <string name="appearance_bg_charcoal">Charcoal</string>
+    <string name="appearance_bg_clear">Clear</string>
+    <string name="appearance_border_accent">Accent</string>
+    <string name="appearance_border_none">None</string>
+    <string name="appearance_border_subtle">Subtle</string>
+    <string name="appearance_border_ghost">Ghost</string>
+    <string name="appearance_size_small">Small</string>
+    <string name="appearance_size_medium">Medium</string>
+    <string name="appearance_size_large">Large</string>
+    <string name="appearance_value_color_white">White</string>
+    <string name="appearance_value_color_accent">Accent</string>
+    <string name="appearance_value_color_silver">Silver</string>
+    <string name="appearance_value_color_auto">Auto (Dynamic FPS)</string>
+    <string name="appearance_value_color_auto_desc">Auto Value Color: Dynamically colors metrics (Green, Yellow, Red) based on live FPS performance</string>
+
+    <!-- Sub-screen Titles and Actions -->
+    <string name="about_legal_title">About &amp; Legal</string>
+    <string name="thermal_diagnostics_title">Thermal Diagnostics</string>
+    <string name="performance_title">Performance</string>
+    <string name="view_on_github">View on GitHub</string>
+    <string name="contact_developer">Contact Developer</string>
+</resources>

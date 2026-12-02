@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- Outer Octagonal Frame matching GFX Gamer Lab branding -->
+    <path
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="1.5"
+        android:strokeLineCap="square"
+        android:strokeLineJoin="miter"
+        android:pathData="M 6,2 H 18 L 22,6 V 18 L 18,22 H 6 L 2,18 V 6 Z" />
+
+    <!-- Stylized GFX Monogram for Quick Tile -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M 5,7 H 9 V 8.5 H 6.5 V 15.5 H 9 V 12 H 7.5 V 10.5 H 10.5 V 17 H 5 Z" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M 11,7 H 15 V 8.5 H 12.5 V 11 H 14.5 V 12.5 H 12.5 V 17 H 11 Z" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M 15.5,7 H 17 L 18.25,10.5 L 19.5,7 H 21 L 19.25,12 L 21,17 H 19.5 L 18.25,13.5 L 17,17 H 15.5 L 17.25,12 Z" />
+</vector>
