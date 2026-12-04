@@ -12,6 +12,14 @@ enum class ExecutionCenterTab(val label: String) {
     IQOO("iQOO")
 }
 
+sealed class UpdateCheckStatus {
+    object Idle : UpdateCheckStatus()
+    object Checking : UpdateCheckStatus()
+    object UpToDate : UpdateCheckStatus()
+    data class UpdateAvailable(val info: AppUpdateInfo) : UpdateCheckStatus()
+    data class Error(val message: String) : UpdateCheckStatus()
+}
+
 @Immutable
 data class AboutUiState(
     val versionName: String = "",
@@ -22,15 +30,16 @@ data class AboutUiState(
     val updateInfoState: AppUpdateInfo? = null,
     val signatureErrorMessage: String? = null,
     val downloadState: DownloadState = DownloadState.Idle,
+    val updateCheckStatus: UpdateCheckStatus = UpdateCheckStatus.Idle,
     val isVivoDevice: Boolean = false,
     val isIqooDevice: Boolean = false,
     val isVivoOptActive: Boolean = false,
     val showVivoDiagModal: Boolean = false,
     val selectedExecutionTab: ExecutionCenterTab = ExecutionCenterTab.COMMON,
     val disableThermalThrottling: Boolean = false,
-    val ramCachePreTrimEnabled: Boolean = true,
-    val disablePhantomProcKiller: Boolean = true,
-    val cpuPriorityLock: Boolean = true,
+    val ramCachePreTrimEnabled: Boolean = false,
+    val disablePhantomProcKiller: Boolean = false,
+    val cpuPriorityLock: Boolean = false,
     val fixedPerformanceMode: Boolean = false,
     val networkFirewall: Boolean = false,
     val refreshRateLock: Boolean = false,

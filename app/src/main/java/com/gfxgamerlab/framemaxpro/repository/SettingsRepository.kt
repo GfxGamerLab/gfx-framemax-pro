@@ -313,10 +313,10 @@ class SettingsRepository @Inject constructor(
         _auditLoggingEnabled.value = enabled
     }
 
-    private val _vivoOptEnabled = MutableStateFlow(prefs.getBoolean(KEY_VIVO_OPT_ENABLED, true))
+    private val _vivoOptEnabled = MutableStateFlow(prefs.getBoolean(KEY_VIVO_OPT_ENABLED, false))
     val vivoOptEnabled: StateFlow<Boolean> = _vivoOptEnabled.asStateFlow()
 
-    private val _cpuPriorityLock = MutableStateFlow(prefs.getBoolean(KEY_CPU_PRIORITY_LOCK, true))
+    private val _cpuPriorityLock = MutableStateFlow(prefs.getBoolean(KEY_CPU_PRIORITY_LOCK, false))
     val cpuPriorityLock: StateFlow<Boolean> = _cpuPriorityLock.asStateFlow()
 
     private val _networkFirewall = MutableStateFlow(prefs.getBoolean(KEY_NETWORK_FIREWALL, false))
@@ -385,6 +385,22 @@ class SettingsRepository @Inject constructor(
         _autoUpdateCheckEnabled.value = enabled
     }
 
+    private val _dismissedUpdateVersion = MutableStateFlow(prefs.getString(KEY_DISMISSED_UPDATE_VERSION, "") ?: "")
+    val dismissedUpdateVersion: StateFlow<String> = _dismissedUpdateVersion.asStateFlow()
+
+    fun setDismissedUpdateVersion(version: String) {
+        prefs.edit().putString(KEY_DISMISSED_UPDATE_VERSION, version).apply()
+        _dismissedUpdateVersion.value = version
+    }
+
+    private val _lastUpdateCheckTime = MutableStateFlow(prefs.getLong(KEY_LAST_UPDATE_CHECK_TIME, 0L))
+    val lastUpdateCheckTime: StateFlow<Long> = _lastUpdateCheckTime.asStateFlow()
+
+    fun setLastUpdateCheckTime(time: Long) {
+        prefs.edit().putLong(KEY_LAST_UPDATE_CHECK_TIME, time).apply()
+        _lastUpdateCheckTime.value = time
+    }
+
     private val _deepFreezeEnabled = MutableStateFlow(prefs.getBoolean(KEY_DEEP_FREEZE_ENABLED, false))
     val deepFreezeEnabled: StateFlow<Boolean> = _deepFreezeEnabled.asStateFlow()
 
@@ -401,7 +417,7 @@ class SettingsRepository @Inject constructor(
         _disableThermalThrottling.value = enabled
     }
 
-    private val _ramCachePreTrimEnabled = MutableStateFlow(prefs.getBoolean(KEY_RAM_CACHE_PRE_TRIM_ENABLED, true))
+    private val _ramCachePreTrimEnabled = MutableStateFlow(prefs.getBoolean(KEY_RAM_CACHE_PRE_TRIM_ENABLED, false))
     val ramCachePreTrimEnabled: StateFlow<Boolean> = _ramCachePreTrimEnabled.asStateFlow()
 
     fun setRamCachePreTrimEnabled(enabled: Boolean) {
@@ -409,7 +425,7 @@ class SettingsRepository @Inject constructor(
         _ramCachePreTrimEnabled.value = enabled
     }
 
-    private val _disablePhantomProcKiller = MutableStateFlow(prefs.getBoolean(KEY_DISABLE_PHANTOM_PROC_KILLER, true))
+    private val _disablePhantomProcKiller = MutableStateFlow(prefs.getBoolean(KEY_DISABLE_PHANTOM_PROC_KILLER, false))
     val disablePhantomProcKiller: StateFlow<Boolean> = _disablePhantomProcKiller.asStateFlow()
 
     fun setDisablePhantomProcKiller(enabled: Boolean) {
@@ -704,6 +720,8 @@ class SettingsRepository @Inject constructor(
         private const val KEY_CPU_HOT_WARNING_ENABLED = "cpu_hot_warning_enabled"
         private const val KEY_HAS_SEEN_DEEP_FREEZE_NOTICE = "has_seen_deep_freeze_notice"
         private const val KEY_AUTO_UPDATE_CHECK_ENABLED = "auto_update_check_enabled"
+        private const val KEY_DISMISSED_UPDATE_VERSION = "dismissed_update_version"
+        private const val KEY_LAST_UPDATE_CHECK_TIME = "last_update_check_time"
         private const val KEY_OVERLAY_WAS_RUNNING = "overlay_was_running"
         private const val KEY_GAMING_OPT_SNAPSHOT = "gaming_opt_snapshot"
         private const val KEY_LEGACY_SETTINGS_CLEANUP_VERSION = "legacy_settings_cleanup_version"

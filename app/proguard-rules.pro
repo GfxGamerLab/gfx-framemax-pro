@@ -1,5 +1,7 @@
 -keep class com.gfxgamerlab.framemaxpro.shizuku.** { *; }
 -keep interface com.gfxgamerlab.framemaxpro.shizuku.** { *; }
+-keep class com.gfxgamerlab.framemaxpro.update.** { *; }
+-keep class org.json.** { *; }
 -keep class rikka.shizuku.** { *; }
 -keep class moe.shizuku.** { *; }
 

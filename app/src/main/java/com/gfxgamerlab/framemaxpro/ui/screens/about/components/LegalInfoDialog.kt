@@ -39,6 +39,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import com.gfxgamerlab.framemaxpro.R
+import com.gfxgamerlab.framemaxpro.update.AppLinks
 
 private val DialogBackground = Color(0xFF111218)
 
@@ -51,19 +52,19 @@ enum class LegalDialogType(
     OPEN_SOURCE_LICENSES(
         title = "Open Source Licenses",
         subtitle = "Third-party libraries and licenses",
-        webUrl = "https://github.com/gfxgamerlab",
+        webUrl = AppLinks.LICENSE_URL,
         iconRes = R.drawable.ic_doc_text
     ),
     PRIVACY_POLICY(
         title = "Privacy Policy",
         subtitle = "How we handle your data",
-        webUrl = "https://github.com/gfxgamerlab",
+        webUrl = AppLinks.PRIVACY_POLICY_URL,
         iconRes = R.drawable.ic_shield_check
     ),
     TERMS_OF_SERVICE(
         title = "Terms of Service",
         subtitle = "Usage terms and conditions",
-        webUrl = "https://github.com/gfxgamerlab",
+        webUrl = AppLinks.TERMS_OF_SERVICE_URL,
         iconRes = R.drawable.ic_doc_text
     )
 }

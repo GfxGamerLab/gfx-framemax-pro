@@ -1,6 +1,7 @@
 package com.gfxgamerlab.framemaxpro.ui.screens.dashboard
 
 import androidx.compose.runtime.Immutable
+import com.gfxgamerlab.framemaxpro.update.AppUpdateInfo
 
 @Immutable
 data class FpsStatsSummary(
@@ -24,7 +25,8 @@ data class DashboardUiState(
     val hasShizukuPermission: Boolean = false,
     val fpsHistory: List<Int> = emptyList(),
     val fpsStats: FpsStatsSummary = FpsStatsSummary(),
-    val whatsNewInfo: WhatsNewInfo? = null
+    val whatsNewInfo: WhatsNewInfo? = null,
+    val availableUpdateInfo: AppUpdateInfo? = null
 ) {
     val allPermissionsReady: Boolean
         get() = hasOverlayPermission && isShizukuAvailable && hasShizukuPermission
@@ -38,4 +40,5 @@ sealed interface DashboardUiEvent {
     data object StopOverlay : DashboardUiEvent
     data object RefreshPermissions : DashboardUiEvent
     data object DismissWhatsNew : DashboardUiEvent
+    data class DismissNewUpdate(val skipVersion: Boolean = false) : DashboardUiEvent
 }

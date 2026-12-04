@@ -13,6 +13,7 @@ import androidx.compose.ui.unit.dp
 import com.gfxgamerlab.framemaxpro.ui.screens.dashboard.components.DashboardHeader
 import com.gfxgamerlab.framemaxpro.ui.screens.dashboard.components.HeroStatusCard
 import com.gfxgamerlab.framemaxpro.ui.screens.dashboard.components.LiveFpsSparklineCard
+import com.gfxgamerlab.framemaxpro.ui.screens.dashboard.components.NewUpdateDialog
 import com.gfxgamerlab.framemaxpro.ui.screens.dashboard.components.QuickAccessGrid
 import com.gfxgamerlab.framemaxpro.ui.screens.dashboard.components.ToolsSection
 import com.gfxgamerlab.framemaxpro.ui.screens.dashboard.components.WhatsNewDialog
@@ -34,6 +35,7 @@ fun DashboardScreen(
     onNavigateToThermalDiagnostics: () -> Unit,
     onNavigateToSessionLogs: () -> Unit,
     onNavigateToAdvancedTweaks: () -> Unit,
+    onOpenUrl: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
     // Documented reason: Triggers entrance fade and slide animation after first composition pass.
@@ -43,11 +45,12 @@ fun DashboardScreen(
     }
 
     val isWhatsNewVisible = uiState.whatsNewInfo != null
+    val isUpdateDialogVisible = uiState.whatsNewInfo == null && uiState.availableUpdateInfo != null
 
     Column(
         modifier = modifier
             .fillMaxSize()
-            .then(if (isWhatsNewVisible) Modifier.blur(10.dp) else Modifier)
+            .then(if (isWhatsNewVisible || isUpdateDialogVisible) Modifier.blur(10.dp) else Modifier)
             .background(MaterialTheme.colorScheme.background)
     ) {
         // App Header
@@ -118,6 +121,28 @@ fun DashboardScreen(
                     }
                 }
             )
+        }
+
+        // New Update Available Dialog (shown only when What's New is not visible)
+        if (uiState.whatsNewInfo == null) {
+            uiState.availableUpdateInfo?.let { updateInfo ->
+                NewUpdateDialog(
+                    updateInfo = updateInfo,
+                    onViewUpdate = {
+                        onOpenUrl(updateInfo.downloadUrl)
+                        onEvent(DashboardUiEvent.DismissNewUpdate(skipVersion = false))
+                    },
+                    onLater = {
+                        onEvent(DashboardUiEvent.DismissNewUpdate(skipVersion = false))
+                    },
+                    onSkipVersion = {
+                        onEvent(DashboardUiEvent.DismissNewUpdate(skipVersion = true))
+                    },
+                    onDismiss = {
+                        onEvent(DashboardUiEvent.DismissNewUpdate(skipVersion = false))
+                    }
+                )
+            }
         }
     }
 }

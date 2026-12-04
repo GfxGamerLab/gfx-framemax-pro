@@ -7,6 +7,8 @@ import com.gfxgamerlab.framemaxpro.overlay.OverlayService
 import com.gfxgamerlab.framemaxpro.overlay.OverlayServiceController
 import com.gfxgamerlab.framemaxpro.repository.SettingsRepository
 import com.gfxgamerlab.framemaxpro.shizuku.ShizukuManager
+import com.gfxgamerlab.framemaxpro.update.AppUpdateInfo
+import com.gfxgamerlab.framemaxpro.update.UpdateRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -15,6 +17,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @HiltViewModel
@@ -22,14 +25,17 @@ class DashboardViewModel @Inject constructor(
     private val overlayServiceController: OverlayServiceController,
     private val shizukuManager: ShizukuManager,
     private val metricsEngine: MetricsEngine,
-    private val settingsRepository: SettingsRepository
+    private val settingsRepository: SettingsRepository,
+    private val updateRepository: UpdateRepository
 ) : ViewModel() {
 
     private val hasOverlayPermission = MutableStateFlow(overlayServiceController.hasOverlayPermission())
     private val _whatsNewInfo = MutableStateFlow<WhatsNewInfo?>(null)
+    private val _availableUpdateInfo = MutableStateFlow<AppUpdateInfo?>(null)
 
     init {
         checkWhatsNew()
+        checkNewUpdateSilently()
         metricsEngine.setScreenOverrideModules(setOf("fps"), requesterKey = "dashboard_screen")
     }
 
@@ -62,6 +68,35 @@ class DashboardViewModel @Inject constructor(
         }
     }
 
+    private fun checkNewUpdateSilently() {
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                if (!settingsRepository.autoUpdateCheckEnabled.value) return@launch
+                val now = System.currentTimeMillis()
+                val lastCheck = settingsRepository.lastUpdateCheckTime.value
+                if (now - lastCheck < 6L * 60L * 60L * 1000L) return@launch
+
+                settingsRepository.setLastUpdateCheckTime(now)
+                val result = updateRepository.checkForUpdates()
+                result.onSuccess { info ->
+                    if (info.isUpdateAvailable) {
+                        val dismissed = settingsRepository.dismissedUpdateVersion.value
+                        if (!isSameVersion(info.versionName, dismissed)) {
+                            _availableUpdateInfo.value = info
+                        }
+                    }
+                }
+            } catch (_: Exception) {}
+        }
+    }
+
+    private fun isSameVersion(remote: String, dismissed: String): Boolean {
+        val cleanRemote = remote.trim().removePrefix("v").removePrefix("V")
+        val cleanDismissed = dismissed.trim().removePrefix("v").removePrefix("V")
+        if (cleanDismissed.isBlank()) return false
+        return UpdateRepository.compareVersions(cleanRemote, cleanDismissed) == 0
+    }
+
     val uiState: StateFlow<DashboardUiState> = combine(
         OverlayService.isRunning,
         hasOverlayPermission,
@@ -80,6 +115,8 @@ class DashboardViewModel @Inject constructor(
         )
     }.combine(_whatsNewInfo) { state, whatsNew ->
         state.copy(whatsNewInfo = whatsNew)
+    }.combine(_availableUpdateInfo) { state, availableUpdate ->
+        state.copy(availableUpdateInfo = availableUpdate)
     }
     .flowOn(Dispatchers.Default)
     .stateIn(
@@ -90,7 +127,8 @@ class DashboardViewModel @Inject constructor(
             hasOverlayPermission = overlayServiceController.hasOverlayPermission(),
             isShizukuAvailable = shizukuManager.isShizukuAvailable.value,
             hasShizukuPermission = shizukuManager.hasPermission.value,
-            whatsNewInfo = _whatsNewInfo.value
+            whatsNewInfo = _whatsNewInfo.value,
+            availableUpdateInfo = _availableUpdateInfo.value
         )
     )
 
@@ -100,6 +138,13 @@ class DashboardViewModel @Inject constructor(
             DashboardUiEvent.StopOverlay -> overlayServiceController.stopOverlayService()
             DashboardUiEvent.RefreshPermissions -> refreshPermissions()
             DashboardUiEvent.DismissWhatsNew -> dismissWhatsNew()
+            is DashboardUiEvent.DismissNewUpdate -> {
+                val info = _availableUpdateInfo.value
+                if (event.skipVersion && info != null) {
+                    settingsRepository.setDismissedUpdateVersion(info.versionName)
+                }
+                _availableUpdateInfo.value = null
+            }
         }
     }
 

@@ -27,6 +27,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -49,9 +50,14 @@ import javax.inject.Singleton
 
 sealed class GamingModeState {
     object Idle : GamingModeState()
+    object IDLE_OFF : GamingModeState()
+    data class ACTIVATING(val progress: Float = 0f, val statusText: String = "Preparing…") : GamingModeState()
     data class Enabling(val progress: Float = 0f, val statusText: String = "Preparing…") : GamingModeState()
+    object ACTIVE : GamingModeState()
     object Active : GamingModeState()
+    object DEACTIVATING : GamingModeState()
     object Disabling : GamingModeState()
+    object RECOVERED_SKIPPED : GamingModeState()
     data class Error(val message: String) : GamingModeState()
 }
 
@@ -80,8 +86,48 @@ class GamingModeEngine @Inject constructor(
     private val advancedTweaksOptimizer: AdvancedTweaksOptimizer
 ) {
 
+    constructor(
+        context: Context,
+        shizukuManager: ShizukuManager,
+        settingsRepository: SettingsRepository,
+        esportsOptimizationEngine: EsportsOptimizationEngine,
+        vivoGamingOptimizer: VivoGamingOptimizer,
+        iqooGamingOptimizer: IqooGamingOptimizer,
+        oemPackageResolver: OemPackageResolver,
+        deviceDiagnosticManager: DeviceDiagnosticManager,
+        executionLedger: ExecutionLedger,
+        ledgerExecutor: LedgerExecutor,
+        vivoSuiteGate: VivoSuiteGate
+    ) : this(
+        context,
+        shizukuManager,
+        settingsRepository,
+        esportsOptimizationEngine,
+        vivoGamingOptimizer,
+        iqooGamingOptimizer,
+        oemPackageResolver,
+        deviceDiagnosticManager,
+        executionLedger,
+        ledgerExecutor,
+        vivoSuiteGate,
+        AdvancedTweaksOptimizer(context, shizukuManager, settingsRepository)
+    )
+
     private val recoveryScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private var operationJob: Job? = null
     private var thermalRecoveryJob: Job? = null
+
+    init {
+        recoveryScope.launch {
+            shizukuManager.isShizukuAvailable
+                .collect { available ->
+                    if (!available && _isActive.value) {
+                        FrameXLog.w("Shizuku connection/service lost while Gaming Mode active: deactivating/reverting Gaming Mode", tag = TAG)
+                        disableGamingMode()
+                    }
+                }
+        }
+    }
 
     private val _pulseEnabled = MutableStateFlow(true)
 
@@ -196,124 +242,166 @@ class GamingModeEngine @Inject constructor(
     /**
      * Full Gaming Mode activation sequence.
      */
-    suspend fun enableGamingMode(userWhitelist: Set<String>, activeGamePkg: String? = null) {
-        if (!isShizukuReady()) {
-            _state.value = GamingModeState.Error("Shizuku not available or permission not granted")
-            return
-        }
-
-        val platformPath = vivoSuiteGate.resolveCurrentPlatformPath()
-
-        // Re-activation edge case: if previous session had VIVO applied (e.g. earlier mid-session revert
-        // failed, leaving path as VIVO) and user re-activates with non-Vivo path, revert prior Vivo settings first.
-        if (!cleanupStaleVivoPath(platformPath)) {
-            FrameXLog.e("Failed to revert prior Vivo optimizations before activation; aborting", tag = TAG)
-            _state.value = GamingModeState.Error("Failed to revert prior Vivo optimizations")
-            return
-        }
-
-        _state.value = GamingModeState.Enabling(0f, "Initializing…")
-        FrameXLog.i("Starting Gaming Mode activation (activeGamePkg=$activeGamePkg)...", tag = TAG)
-
-        val isAlreadyActive = _isActive.value
-        val shouldBoostRam = activeGamePkg?.let { settingsRepository.getGameConfigBoostRam(it) } ?: true
-        val resolvedWhitelist = buildFinalWhitelist(userWhitelist, activeGamePkg)
-
-        // Clear previous session execution records on new activation
-        executionLedger.clear()
-
-        if (shouldBoostRam) {
-            _state.value = GamingModeState.Enabling(0.15f, "Purging RAM Cache…")
-            executeRamCachePurge()
-        }
-
-        if (!isAlreadyActive) {
-            restartNotificationListener()
-        }
-
-        try {
-            val installedSafeToSuspend = safeToSuspendPackages.filter { isPackageInstalled(it) }
-            val newlySuspendedPkgs = mutableSetOf<String>()
-
-            if (shouldBoostRam && !isAlreadyActive) {
-                _state.value = GamingModeState.Enabling(0.35f, "Suspending Background Apps…")
-                val suspended = suspendBackgroundBloat(resolvedWhitelist, installedSafeToSuspend)
-                newlySuspendedPkgs.addAll(suspended)
-            } else if (!shouldBoostRam) {
-                ledgerExecutor.recordManual(
-                    stage = Stage.APPS,
-                    key = "suspended_apps",
-                    displayValue = "Skipped (RAM Boost Disabled)",
-                    status = OpStatus.SKIPPED,
-                    priority = OpPriority.PRIMARY
-                )
+    fun enableGamingMode(userWhitelist: Set<String>, activeGamePkg: String? = null) {
+        operationJob?.cancel()
+        operationJob = recoveryScope.launch {
+            if (!isShizukuReady()) {
+                _state.value = GamingModeState.Error("Shizuku not available or permission not granted")
+                _toastEvents.tryEmit("Shizuku not available or permission not granted")
+                _state.value = GamingModeState.IDLE_OFF
+                return@launch
             }
 
-            if (!isAlreadyActive) {
-                settingsRepository.setGamingAffectedPackages(newlySuspendedPkgs)
-                executeBackgroundProcessPurge(shouldBoostRam)
-                applyNotificationSuppression()
+            val platformPath = vivoSuiteGate.resolveCurrentPlatformPath()
+
+            if (!cleanupStaleVivoPath(platformPath)) {
+                FrameXLog.e("Failed to revert prior Vivo optimizations before activation; proceeding with recovered state", tag = TAG)
+                _state.value = GamingModeState.RECOVERED_SKIPPED
+                _toastEvents.tryEmit("Skipped stale Vivo cleanup — continuing activation")
             }
 
-            settingsRepository.setGamingPlatformPath(platformPath)
-            val optimizationsApplied = applyPlatformOptimizations(platformPath, activeGamePkg)
+            _state.value = GamingModeState.ACTIVATING(0f, "Initializing…")
+            FrameXLog.i("Starting Gaming Mode activation (activeGamePkg=$activeGamePkg)...", tag = TAG)
 
-            if (!optimizationsApplied) {
-                revertOnActivationFailure(platformPath)
-                handleActivationFailure(isAlreadyActive, installedSafeToSuspend, newlySuspendedPkgs)
-                return
+            val isAlreadyActive = _isActive.value
+            val shouldBoostRam = activeGamePkg?.let { settingsRepository.getGameConfigBoostRam(it) } ?: true
+            val resolvedWhitelist = buildFinalWhitelist(userWhitelist, activeGamePkg)
+
+            executionLedger.clear()
+
+            try {
+                if (shouldBoostRam) {
+                    _state.value = GamingModeState.ACTIVATING(0.15f, "Purging RAM Cache…")
+                    withTimeoutOrNull(3000L) {
+                        executeRamCachePurge()
+                    } ?: run {
+                        FrameXLog.w("RAM cache purge timed out, skipping", tag = TAG)
+                        _toastEvents.tryEmit("RAM cache purge timed out — skipped")
+                    }
+                }
+
+                if (!isAlreadyActive) {
+                    restartNotificationListener()
+                }
+
+                val installedSafeToSuspend = safeToSuspendPackages.filter { isPackageInstalled(it) }
+                val newlySuspendedPkgs = mutableSetOf<String>()
+
+                if (shouldBoostRam && !isAlreadyActive) {
+                    _state.value = GamingModeState.ACTIVATING(0.35f, "Suspending Background Apps…")
+                    val suspended = withTimeoutOrNull(6000L) {
+                        suspendBackgroundBloat(resolvedWhitelist, installedSafeToSuspend)
+                    } ?: run {
+                        FrameXLog.w("App suspension timed out, skipping batch", tag = TAG)
+                        _toastEvents.tryEmit("App suspension timed out — skipped remaining")
+                        emptySet()
+                    }
+                    newlySuspendedPkgs.addAll(suspended)
+                } else if (!shouldBoostRam) {
+                    ledgerExecutor.recordManual(
+                        stage = Stage.APPS,
+                        key = "suspended_apps",
+                        displayValue = "Skipped (RAM Boost Disabled)",
+                        status = OpStatus.SKIPPED,
+                        priority = OpPriority.PRIMARY
+                    )
+                }
+
+                if (!isAlreadyActive) {
+                    settingsRepository.setGamingAffectedPackages(newlySuspendedPkgs)
+                    withTimeoutOrNull(3000L) {
+                        executeBackgroundProcessPurge(shouldBoostRam)
+                    }
+                    applyNotificationSuppression()
+                }
+
+                settingsRepository.setGamingPlatformPath(platformPath)
+                val optimizationsApplied = withTimeoutOrNull(8000L) {
+                    applyPlatformOptimizations(platformPath, activeGamePkg)
+                } ?: run {
+                    FrameXLog.w("Platform optimizations timed out, running in recovered mode", tag = TAG)
+                    _toastEvents.tryEmit("Platform optimizations timed out — running in recovered mode")
+                    false
+                }
+
+                updateSnapshotIfNeeded(platformPath, isAlreadyActive, newlySuspendedPkgs)
+                _pulseEnabled.value = true
+                finalizeActivation(activeGamePkg, newlySuspendedPkgs.size)
+                if (!optimizationsApplied) {
+                    _state.value = GamingModeState.RECOVERED_SKIPPED
+                }
+
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                FrameXLog.i("Gaming Mode activation cancelled", tag = TAG)
+                _state.value = GamingModeState.IDLE_OFF
+                throw e
+            } catch (e: Exception) {
+                FrameXLog.e("Error during Gaming Mode activation: recovered safely", e, tag = TAG)
+                stopPulse()
+                val failedPath = settingsRepository.getGamingPlatformPath()
+                if (failedPath != null) {
+                    runCatching { revertOnActivationFailure(failedPath) }
+                }
+                settingsRepository.setGamingPlatformPath(null)
+                settingsRepository.setGamingModeActive(false)
+                _isActive.value = false
+                _state.value = GamingModeState.RECOVERED_SKIPPED
+                _toastEvents.tryEmit("Activation encountered an issue — recovered safely")
             }
-
-            updateSnapshotIfNeeded(platformPath, isAlreadyActive, newlySuspendedPkgs)
-            _pulseEnabled.value = true
-            finalizeActivation(activeGamePkg, newlySuspendedPkgs.size)
-
-        } catch (e: Exception) {
-            FrameXLog.e("Unexpected error during Gaming Mode activation", e, tag = TAG)
-            stopPulse()
-            val failedPath = settingsRepository.getGamingPlatformPath()
-            if (failedPath != null) {
-                revertOnActivationFailure(failedPath)
-            }
-            settingsRepository.setGamingPlatformPath(null)
-            _state.value = GamingModeState.Error(e.message ?: "Unexpected error during activation")
-            settingsRepository.setGamingModeActive(false)
-            _isActive.value = false
         }
     }
 
     /**
      * Full Gaming Mode deactivation sequence.
      */
-    suspend fun disableGamingMode() {
-        _state.value = GamingModeState.Disabling
-        FrameXLog.i("Starting Gaming Mode deactivation...", tag = TAG)
-        stopPulse()
+    fun disableGamingMode() {
+        operationJob?.cancel()
+        operationJob = recoveryScope.launch {
+            _state.value = GamingModeState.DEACTIVATING
+            FrameXLog.i("Starting Gaming Mode deactivation...", tag = TAG)
+            stopPulse()
 
-        try {
-            val snapshot = settingsRepository.loadGamingOptimizationSnapshot()
-            val targetsToUnsuspend = snapshot?.affectedPackages?.toList()
-                ?: settingsRepository.getGamingAffectedPackages().toList()
+            try {
+                val snapshot = settingsRepository.loadGamingOptimizationSnapshot()
+                val targetsToUnsuspend = snapshot?.affectedPackages?.toList()
+                    ?: settingsRepository.getGamingAffectedPackages().toList()
 
-            val unsuspendedSuccessfully = revertPackageSuspensions(targetsToUnsuspend, snapshot)
-            if (!unsuspendedSuccessfully) return
+                withTimeoutOrNull(6000L) {
+                    revertPackageSuspensions(targetsToUnsuspend, snapshot)
+                } ?: run {
+                    FrameXLog.w("Package unsuspension timed out, forcing cleanup", tag = TAG)
+                    settingsRepository.setGamingAffectedPackages(emptySet())
+                    false
+                }
 
-            revertNotificationSuppression()
-            cleanupLegacyPreferences()
-            revertPlatformOptimizations()
+                revertNotificationSuppression()
+                cleanupLegacyPreferences()
+                withTimeoutOrNull(6000L) {
+                    revertPlatformOptimizations()
+                }
 
-            _activeGamePackage.value = null
-            _suspendedPackagesCount.value = 0
-            settingsRepository.setGamingPlatformPath(null)
-            settingsRepository.setGamingModeActive(false)
-            _isActive.value = false
-            _state.value = GamingModeState.Idle
-            executionLedger.clear()
-            FrameXLog.i("Gaming Mode deactivation complete!", tag = TAG)
+                _activeGamePackage.value = null
+                _suspendedPackagesCount.value = 0
+                settingsRepository.setGamingPlatformPath(null)
+                settingsRepository.setGamingModeActive(false)
+                _isActive.value = false
+                _state.value = GamingModeState.IDLE_OFF
+                executionLedger.clear()
+                FrameXLog.i("Gaming Mode deactivation complete!", tag = TAG)
 
-        } catch (e: Exception) {
-            FrameXLog.w("Error during Gaming Mode deactivation", e, tag = TAG)
-            _state.value = GamingModeState.Error(e.message ?: "Unexpected error during deactivation")
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                FrameXLog.i("Gaming Mode deactivation cancelled", tag = TAG)
+                _state.value = GamingModeState.IDLE_OFF
+                throw e
+            } catch (e: Exception) {
+                FrameXLog.w("Error during Gaming Mode deactivation, forcing idle reset", e, tag = TAG)
+                settingsRepository.setGamingPlatformPath(null)
+                settingsRepository.setGamingModeActive(false)
+                _isActive.value = false
+                _state.value = GamingModeState.IDLE_OFF
+                executionLedger.clear()
+                _toastEvents.tryEmit("Deactivation completed with cleanup warnings")
+            }
         }
     }
 
@@ -328,19 +416,17 @@ class GamingModeEngine @Inject constructor(
         if (snapshot != null) {
             _activeGamePackage.value = snapshot.activeGamePackage
             _suspendedPackagesCount.value = snapshot.affectedPackages.size
-            FrameXLog.w("Detected orphaned gaming optimization snapshot, scheduling recovery", tag = TAG)
+            FrameXLog.w("Detected orphaned gaming optimization snapshot, re-attaching session state", tag = TAG)
             _isActive.value = true
-            _state.value = GamingModeState.Active
+            _state.value = GamingModeState.ACTIVE
 
-            if (isShizukuReady()) {
-                recoveryScope.launch { disableGamingMode() }
-            } else {
+            if (!isShizukuReady()) {
                 showRecoveryNotification()
             }
         } else if (settingsRepository.isGamingModeActive()) {
             _suspendedPackagesCount.value = settingsRepository.getGamingAffectedPackages().size
             _isActive.value = true
-            _state.value = GamingModeState.Active
+            _state.value = GamingModeState.ACTIVE
             if (!isShizukuReady()) {
                 showRecoveryNotification()
             }

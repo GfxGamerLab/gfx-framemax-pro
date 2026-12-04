@@ -5,6 +5,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Memory
 import androidx.compose.material.icons.filled.OpenWith
 import androidx.compose.material.icons.filled.Speed
+import androidx.compose.material.icons.filled.SystemUpdate
 import androidx.compose.material.icons.filled.Terminal
 
 object WhatsNewRegistry {
@@ -48,6 +49,14 @@ object WhatsNewRegistry {
                 customIcon = Icons.Default.Terminal
             ),
             WhatsNewFeatureItem(
+                id = "update_notifications",
+                category = UpdateItemCategory.BUG_FIXES,
+                title = "Update Notifications & Dialogs",
+                description = "Get notified when a new version is released with direct update checks, rich release notes, and background release alerts.",
+                isNewBadge = true,
+                customIcon = Icons.Default.SystemUpdate
+            ),
+            WhatsNewFeatureItem(
                 id = "startup_behavior_fix",
                 category = UpdateItemCategory.BUG_FIXES,
                 title = "Startup & Updates",
@@ -59,7 +68,7 @@ object WhatsNewRegistry {
         return WhatsNewInfo(
             versionName = BuildConfig.VERSION_NAME,
             versionCode = currentVersionCode,
-            subtitle = "Here's what's new in this update. Thank you for keeping GFX FrameMax Pro up to date!",
+            subtitle = "Here's what's new in version ${BuildConfig.VERSION_NAME}. Thank you for keeping GFX FrameMax Pro up to date!",
             items = items
         )
     }

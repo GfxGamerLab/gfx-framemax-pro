@@ -30,6 +30,7 @@ import com.gfxgamerlab.framemaxpro.ui.screens.about.components.LegalInfoDialog
 import com.gfxgamerlab.framemaxpro.ui.screens.about.components.LegalListCard
 import com.gfxgamerlab.framemaxpro.ui.screens.about.components.PrivacyCommitmentCard
 import com.gfxgamerlab.framemaxpro.ui.screens.about.components.SocialChannelsCard
+import com.gfxgamerlab.framemaxpro.ui.screens.about.components.UpdateCheckCard
 
 private val DarkBackground = Color(0xFF0C0D12)
 
@@ -96,6 +97,16 @@ fun AboutScreen(
                 ExecutionCenterSection(
                     state = state,
                     onEvent = onEvent
+                )
+
+                Spacer(modifier = Modifier.height(24.dp))
+
+                UpdateCheckCard(
+                    updateCheckStatus = state.updateCheckStatus,
+                    autoUpdateEnabled = state.autoUpdateEnabled,
+                    onCheckForUpdates = { onEvent(AboutUiEvent.CheckForUpdates) },
+                    onToggleAutoUpdate = { enabled -> onEvent(AboutUiEvent.SetAutoUpdateCheck(enabled)) },
+                    onOpenUrl = onOpenUrl
                 )
 
                 Spacer(modifier = Modifier.height(24.dp))

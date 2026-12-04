@@ -23,6 +23,20 @@ class BootReceiver : BroadcastReceiver() {
         // OverlayService.isRunning is an in-process StateFlow, so it resets to false on
         // a fresh boot. We rely on the SettingsRepository persisted preference instead.
         val prefs = context.getSharedPreferences("framemaxpro_settings", Context.MODE_PRIVATE)
+
+        if (intent.action == Intent.ACTION_BOOT_COMPLETED) {
+            // Cleanly handle stale locks on boot without leaving broken state
+            prefs.edit()
+                .putBoolean("gaming_mode_active", false)
+                .remove("gaming_opt_snapshot")
+                .remove("gaming_affected_pkgs")
+                .remove("gaming_platform_path")
+                .apply()
+        }
+
+        // Only restart if the service was previously running (user had it enabled).
+        // OverlayService.isRunning is an in-process StateFlow, so it resets to false on
+        // a fresh boot. We rely on the SettingsRepository persisted preference instead.
         val wasRunning = prefs.getBoolean("overlay_was_running", false)
         if (!wasRunning) return
 

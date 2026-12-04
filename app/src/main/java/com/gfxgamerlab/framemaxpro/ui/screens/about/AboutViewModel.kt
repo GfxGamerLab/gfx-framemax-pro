@@ -125,6 +125,7 @@ class AboutViewModel @Inject constructor(
     private val _hasCrashLog = MutableStateFlow(false)
     private val _pendingInstallApk = MutableStateFlow<File?>(null)
     private val _waitingForInstallPermission = MutableStateFlow(false)
+    private val _updateCheckStatus = MutableStateFlow<UpdateCheckStatus>(UpdateCheckStatus.Idle)
 
     private val settingsStream = combine(
         settingsRepository.vivoOptEnabled,
@@ -229,17 +230,18 @@ class AboutViewModel @Inject constructor(
         executionCenterStream,
         updateRepository.downloadState,
         updateActionStream,
-        combine(_versionName, _versionCode) { name, code -> Pair(name, code) }
-    ) { settings, exec, downloadState, actions, (versionName, versionCode) ->
+        _updateCheckStatus
+    ) { settings, exec, downloadState, actions, updateCheckStatus ->
         AboutUiState(
-            versionName = versionName,
-            versionCode = versionCode,
+            versionName = _versionName.value,
+            versionCode = _versionCode.value,
             autoUpdateEnabled = settings.autoUpdate,
             isCheckingUpdate = actions.isChecking,
             statusMessage = actions.statusMsg,
             updateInfoState = actions.updateInfo,
             signatureErrorMessage = actions.signatureError,
             downloadState = downloadState,
+            updateCheckStatus = updateCheckStatus,
             isVivoDevice = isVivoHardware,
             isIqooDevice = isIqooHardware,
             isVivoOptActive = settings.vivoOpt,
@@ -359,8 +361,19 @@ class AboutViewModel @Inject constructor(
     }
 
     private fun performUpdateCheck() {
-        _isCheckingUpdate.value = false
-        _statusMessage.value = "GFX FrameMax Pro is up to date (v${_versionName.value})"
+        _updateCheckStatus.value = UpdateCheckStatus.Checking
+        viewModelScope.launch {
+            val result = updateRepository.checkForUpdates()
+            result.onSuccess { info ->
+                if (info.isUpdateAvailable) {
+                    _updateCheckStatus.value = UpdateCheckStatus.UpdateAvailable(info)
+                } else {
+                    _updateCheckStatus.value = UpdateCheckStatus.UpToDate
+                }
+            }.onFailure { error ->
+                _updateCheckStatus.value = UpdateCheckStatus.Error(error.localizedMessage ?: "Check failed")
+            }
+        }
     }
 
     private fun installDownloadedApk(apkFile: File) {

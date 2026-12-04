@@ -1,9 +1,12 @@
 package com.gfxgamerlab.framemaxpro.ui.screens.dashboard
 
+import android.content.Intent
+import android.net.Uri
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
@@ -27,6 +30,7 @@ fun DashboardRoute(
     modifier: Modifier = Modifier,
     viewModel: DashboardViewModel = hiltViewModel()
 ) {
+    val context = LocalContext.current
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val lifecycleOwner = LocalLifecycleOwner.current
 
@@ -52,6 +56,14 @@ fun DashboardRoute(
         onNavigateToThermalDiagnostics = onNavigateToThermalDiagnostics,
         onNavigateToSessionLogs = onNavigateToSessionLogs,
         onNavigateToAdvancedTweaks = onNavigateToAdvancedTweaks,
+        onOpenUrl = { url ->
+            runCatching {
+                val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url)).apply {
+                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                }
+                context.startActivity(intent)
+            }
+        },
         modifier = modifier
     )
 }

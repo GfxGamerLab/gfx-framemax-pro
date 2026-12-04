@@ -257,7 +257,7 @@ class VivoSuiteGateTest {
     fun midSessionToggleOff_whileVivoPath_stopsPulse_revertsOptimizations_setsPathNone() = runBlocking {
         val sharedPrefs = createMockSharedPreferences()
         val mockContext = createMockContext(sharedPrefs)
-        val settingsRepo = SettingsRepository(mockContext)
+        val settingsRepo = SettingsRepository(mockContext).apply { setVivoOptEnabled(true) }
 
         val vivoManager = TestDeviceDiagnosticManager(mockContext, isVivo = true)
         val gate = VivoSuiteGate(vivoManager, settingsRepo)
@@ -286,11 +286,10 @@ class VivoSuiteGateTest {
         // Step 1: Active session on Vivo
         try {
             engine.setSessionActiveForTesting(true)
-            settingsRepo.setVivoOptEnabled(true)
             settingsRepo.setGamingPlatformPath(GamingPlatformPath.VIVO)
 
             // Verify: Pulse must be active when session is active, path is VIVO, and toggle is ON
-            assertTrue("Pulse must be active when session is active and path is VIVO", engine.shouldPulseMaintenance.first())
+            assertTrue("Pulse must be active when session is active and path is VIVO", engine.shouldPulseMaintenance.first { it })
             assertTrue("isPulseActive must be true", engine.isPulseActive)
 
             // Step 2: Toggle flipped OFF mid-session
@@ -299,7 +298,7 @@ class VivoSuiteGateTest {
             revertJob?.join()
 
             // Verify: Pulse stopped, optimizer reverted, and path transitioned to NONE
-            assertFalse("shouldPulseMaintenance must flip to false after mid-session toggle-off", engine.shouldPulseMaintenance.first())
+            assertFalse("shouldPulseMaintenance must flip to false after mid-session toggle-off", engine.shouldPulseMaintenance.first { !it })
             assertFalse(engine.isPulseActive)
             assertTrue(testOptimizer.revertCalled)
             assertEquals(GamingPlatformPath.NONE, settingsRepo.getGamingPlatformPath())
@@ -312,7 +311,7 @@ class VivoSuiteGateTest {
     fun midSessionToggleOff_whenRevertFails_keepsVivoPathAndStopsPulse() = runBlocking {
         val sharedPrefs = createMockSharedPreferences()
         val mockContext = createMockContext(sharedPrefs)
-        val settingsRepo = SettingsRepository(mockContext)
+        val settingsRepo = SettingsRepository(mockContext).apply { setVivoOptEnabled(true) }
 
         val vivoManager = TestDeviceDiagnosticManager(mockContext, isVivo = true)
         val gate = VivoSuiteGate(vivoManager, settingsRepo)
@@ -343,11 +342,10 @@ class VivoSuiteGateTest {
         // Step 1: Active session on Vivo
         try {
             engine.setSessionActiveForTesting(true)
-            settingsRepo.setVivoOptEnabled(true)
             settingsRepo.setGamingPlatformPath(GamingPlatformPath.VIVO)
 
             // Verify: Pulse must be active initially
-            assertTrue("Pulse must be active initially", engine.shouldPulseMaintenance.first())
+            assertTrue("Pulse must be active initially", engine.shouldPulseMaintenance.first { it })
             assertTrue("isPulseActive must be true initially", engine.isPulseActive)
 
             // Step 2: Toggle flipped OFF mid-session, revert fails
@@ -356,7 +354,7 @@ class VivoSuiteGateTest {
             revertJob?.join()
 
             // Verify: Pulse stopped, revert was attempted, but path remains VIVO so deactivation retries later
-            assertFalse("shouldPulseMaintenance must flip to false even if revert fails", engine.shouldPulseMaintenance.first())
+            assertFalse("shouldPulseMaintenance must flip to false even if revert fails", engine.shouldPulseMaintenance.first { !it })
             assertFalse(engine.isPulseActive)
             assertTrue(testOptimizer.revertCalled)
             assertEquals(GamingPlatformPath.VIVO, settingsRepo.getGamingPlatformPath())
@@ -813,10 +811,10 @@ class VivoSuiteGateTest {
         val context = MockContext(prefs)
         val repo = SettingsRepository(context)
 
-        // Common defaults
-        assertTrue(repo.ramCachePreTrimEnabled.first())
-        assertTrue(repo.disablePhantomProcKiller.first())
-        assertTrue(repo.cpuPriorityLock.first())
+        // Common defaults (OFF by default per requirement 2)
+        assertFalse(repo.ramCachePreTrimEnabled.first())
+        assertFalse(repo.disablePhantomProcKiller.first())
+        assertFalse(repo.cpuPriorityLock.first())
 
         // Generic defaults (all false)
         assertFalse(repo.fixedPerformanceMode.first())

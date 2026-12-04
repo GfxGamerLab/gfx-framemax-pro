@@ -60,6 +60,15 @@ class GamingModeService : Service() {
         return handleIntentAction(intent)
     }
 
+    private fun handleIntentAction(intent: Intent?): Int {
+        if (intent?.action == ACTION_STOP) {
+            FrameXLog.i("Received ACTION_STOP, stopping service", tag = TAG)
+            stopSelf()
+            return START_NOT_STICKY
+        }
+        return START_STICKY
+    }
+
     override fun onDestroy() {
         super.onDestroy()
         _isRunning.value = false
@@ -72,32 +81,7 @@ class GamingModeService : Service() {
 
     override fun onTaskRemoved(rootIntent: Intent?) {
         super.onTaskRemoved(rootIntent)
-        triggerRecentsTeardown()
-    }
-
-    // =========================================================================
-    // Service Command & Teardown Routines (IDE Navigation)
-    // =========================================================================
-
-    private fun handleIntentAction(intent: Intent?): Int {
-        if (intent?.action == ACTION_STOP) {
-            FrameXLog.i("Received ACTION_STOP, stopping service", tag = TAG)
-            stopSelf()
-            return START_NOT_STICKY
-        }
-        return START_STICKY
-    }
-
-    private fun triggerRecentsTeardown() {
-        FrameXLog.w("Task swiped from Recents - initiating immediate teardown", tag = TAG)
-        serviceScope.launch {
-            runCatching {
-                gamingModeEngine.disableGamingMode()
-            }.onFailure { error ->
-                FrameXLog.e("Emergency deactivation failed on task removal", error, tag = TAG)
-            }
-            stopSelf()
-        }
+        FrameXLog.i("Task removed from Recents - maintaining active Gaming Mode and frozen app states", tag = TAG)
     }
 
     private fun observeMaintenancePulse() {
